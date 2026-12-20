@@ -8,3 +8,6 @@ build/
 package-check/
 .coverage
 report.json
+baseline.json
+candidate.json
+comparison.json
