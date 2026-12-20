@@ -38,6 +38,12 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--timeout", type=int, default=60, help="request timeout in seconds (default: 60)"
     )
+    run_parser.add_argument(
+        "--repeat",
+        type=int,
+        default=1,
+        help="number of times to run every case (default: 1)",
+    )
     run_parser.add_argument("--output", type=Path, help="write the full JSON report to this path")
 
     compare_parser = commands.add_parser(
@@ -76,6 +82,8 @@ def _run(args: argparse.Namespace) -> int:
         raise EvaluationError("--concurrency must be at least 1")
     if args.timeout < 1:
         raise EvaluationError("--timeout must be at least 1")
+    if args.repeat < 1:
+        raise EvaluationError("--repeat must be at least 1")
 
     cases = load_cases(args.suite)
     provider_class = AnthropicProvider if provider_name == "anthropic" else OpenAICompatibleProvider
@@ -85,23 +93,50 @@ def _run(args: argparse.Namespace) -> int:
         model=model,
         timeout=args.timeout,
     )
-    results = run_suite(cases, provider, concurrency=args.concurrency)
-    passed = sum(result.passed for result in results)
+    repeated_results = [
+        run_suite(cases, provider, concurrency=args.concurrency) for _ in range(args.repeat)
+    ]
+    results = []
+    for case_index, case in enumerate(cases):
+        attempts = [run[case_index] for run in repeated_results]
+        passed_attempts = sum(result.passed for result in attempts)
+        expected = list(case.expected) if isinstance(case.expected, tuple) else case.expected
+        results.append(
+            {
+                "id": case.case_id,
+                "criterion": case.criterion,
+                "expected": expected,
+                "actual": attempts[-1].actual,
+                "passed": passed_attempts == args.repeat,
+                "passed_attempts": passed_attempts,
+                "total_attempts": args.repeat,
+                "flaky": 0 < passed_attempts < args.repeat,
+                "attempts": [
+                    {"passed": result.passed, "actual": result.actual} for result in attempts
+                ],
+            }
+        )
+    passed = sum(result["passed"] for result in results)
+    flaky_cases = sum(result["flaky"] for result in results)
     report = {
         "version": __version__,
         "provider": provider_name,
         "model": model,
+        "repeats": args.repeat,
         "total": len(results),
         "passed": passed,
         "failed": len(results) - passed,
+        "flaky_cases": flaky_cases,
         "pass_rate": round(passed / len(results), 4),
-        "results": [result.to_dict() for result in results],
+        "results": results,
     }
     if args.output:
         args.output.write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
     print(f"{passed}/{len(results)} passed ({report['pass_rate']:.0%})")
+    if flaky_cases:
+        print(f"Inconsistent cases: {flaky_cases}")
     if args.output:
         print(f"Report: {args.output}")
     return 0 if passed == len(results) else 1

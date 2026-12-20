@@ -58,6 +58,41 @@ class CliTests(unittest.TestCase):
             result = main(["compare", str(baseline), str(candidate)])
         self.assertEqual(result, 1)
 
+    def test_repeat_marks_inconsistent_cases_as_flaky(self):
+        report_path = self.root / "repeated-report.json"
+        responses = iter(("Hello", "Not hello"))
+        with (
+            patch.dict(
+                os.environ,
+                {"OPENAI_API_KEY": "test-key", "OPENAI_MODEL": "test-model"},
+                clear=True,
+            ),
+            patch(
+                "prompt_eval_studio.cli.OpenAICompatibleProvider",
+                return_value=lambda prompt: next(responses),
+            ),
+            redirect_stdout(StringIO()),
+        ):
+            result = main(
+                [
+                    "run",
+                    str(self.suite),
+                    "--repeat",
+                    "2",
+                    "--output",
+                    str(report_path),
+                ]
+            )
+        self.assertEqual(result, 1)
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual(report["repeats"], 2)
+        self.assertEqual(report["flaky_cases"], 1)
+        self.assertEqual(report["results"][0]["passed_attempts"], 1)
+        self.assertEqual(
+            [attempt["passed"] for attempt in report["results"][0]["attempts"]],
+            [True, False],
+        )
+
     def test_missing_api_key_is_an_actionable_error(self):
         error = StringIO()
         with (

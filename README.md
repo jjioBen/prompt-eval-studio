@@ -101,9 +101,11 @@ Model calls can incur cost on every CI run. Use a small, purpose-built suite and
 ```text
 prompt-eval run SUITE [--provider openai|anthropic] [--model MODEL]
                       [--base-url URL] [--concurrency N]
-                      [--timeout SECONDS] [--output PATH]
+                      [--timeout SECONDS] [--repeat N] [--output PATH]
 prompt-eval compare BASELINE CANDIDATE [--output PATH]
 ```
+
+`--repeat N` runs each test case N times to surface inconsistent model behavior (default: `1`). A case counts as passing only when every repetition passes; reports retain the individual response and outcome from each attempt. Repeating tests increases API usage and cost.
 
 | Setting | OpenAI-compatible | Anthropic |
 | --- | --- | --- |
@@ -121,19 +123,11 @@ We welcome bug reports, documentation improvements, provider compatibility feedb
 
 For ideas, tradeoffs, and community discussion, use the repository's GitHub Discussions. Contributions should include tests and user-facing documentation where appropriate.
 
-## Project status and program transparency
-
-This is an independent community project. It is not affiliated with Anthropic, and publishing it does not imply endorsement or eligibility for Claude for OSS or any other program. Program requirements and selection decisions are made by the program operator and may change; applicants should verify current official terms and accurately describe their own project usage and contributions.
-
-The project is early-stage. Adoption, maintenance activity, and community impact should be demonstrated over time; they must not be inferred from this README or claimed without evidence.
-
 ## العربية
 
 **Prompt Eval Studio** أداة مفتوحة المصدر لاختبار تغييرات المطالبات قبل إطلاقها. تشغّل مجموعة اختبارات JSONL على Claude عبر واجهة Anthropic أو على واجهات متوافقة مع OpenAI، وتقارن التقارير لاكتشاف حالات التراجع والتحسن. تعمل محليًا بلا خدمة مستضافة أو اعتماديات تشغيل إضافية.
 
 تُرسل المطالبات إلى مزوّد النموذج الذي تختاره وقد تترتب عليها تكلفة. لا تضع مفاتيح API أو بيانات شخصية أو سرية في ملفات الاختبار أو التقارير.
-
-المشروع مستقل وغير تابع لـ Anthropic، ولا يضمن الأهلية أو القبول في Claude for OSS أو أي برنامج آخر. راجع الشروط الرسمية الحالية، ووضّح نشاطك واستخدام المجتمع بصدق عند التقديم.
 
 ## License
 
