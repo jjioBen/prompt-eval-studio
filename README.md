@@ -1,10 +1,14 @@
 # Prompt Eval Studio
 
 [![CI](https://github.com/jjioBen/prompt-eval-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/jjioBen/prompt-eval-studio/actions/workflows/ci.yml)
+[![GitHub stars](https://img.shields.io/github/stars/jjioBen/prompt-eval-studio?style=social)](https://github.com/jjioBen/prompt-eval-studio/stargazers)
+[![Release downloads](https://img.shields.io/github/downloads/jjioBen/prompt-eval-studio/total)](https://github.com/jjioBen/prompt-eval-studio/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 
 **Open-source regression tests for AI prompts.** Run the same versioned test cases against Anthropic Claude or an OpenAI-compatible model API, save reproducible JSON reports, and catch prompt regressions before shipping.
+
+The star and download badges show live GitHub counts; they reflect real activity and are not estimates.
 
 Prompt Eval Studio is built for teams and community projects that need small, reviewable prompt test suites—not another hosted platform. It runs locally, has no runtime dependencies, and sends requests only to the provider you configure.
 
